@@ -29,6 +29,7 @@ def region_summary(
     ax=None,
     top: int = 12,
     metric: str = "exclusive",
+    exclude: list = [],
     theme=None,
     figsize: tuple[float, float] | None = None,
     time_unit: str | None = None,
@@ -44,6 +45,8 @@ def region_summary(
     the one that answers "what is slow"), ``"inclusive"`` (including nested
     regions) or ``"count"``.
 
+    ``exclude`` is a list of regions that are excluded from the plot 
+
     ``save`` also writes the figure to that path, in the format named by the
     file extension (``.png``, ``.svg``, ``.pdf``, ...).
     """
@@ -56,6 +59,9 @@ def region_summary(
     stats = trace.region_stats(sort_by=metric)[:top]
     if not stats:
         raise ValueError("trace contains no regions to summarise")
+ 
+    stats = [s for s in stats
+             if s.region.name not in exclude] 
     values = np.array([getattr(s, metric) for s in stats], dtype=np.float64)
 
     if figsize is None:
